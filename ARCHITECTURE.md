@@ -34,6 +34,28 @@
 | `sim` | `FakeTms`: a local copy of the TMS that fails on purpose, used by the tests and the eval. |
 | `eval` | `EvalRunner`: plays the 300 sample chats and scores them. |
 
+## Data model
+
+All in memory (`store/`). One `Conversation` per NDR chat:
+
+| Field | Meaning |
+|---|---|
+| `id`, `awb`, `ndrId`, `brand`, `reasonCode`, `courierRemark`, `city`, `codAmount` | From the TMS NDR |
+| `customerName`, `customerPhone` | From the NDR; never returned by the API or logged (phone shown masked) |
+| `tmsKey` | The TMS key this chat must use; never returned or logged |
+| `language` | en, hinglish, hi or ta; updated from each customer message |
+| `status` | WAITING_CUSTOMER, AWAITING_CONFIRMATION, RESOLVED, HANDED_TO_OPS, CLOSED, OPTED_OUT |
+| `pending` (`Proposal`) | What we read back and will write: type (reattempt / address_update / prepaid / rto), date, slot, line1, landmark, city, pincode, reason |
+| `address` (`AddressDraft`) | Address parts collected over several messages, plus pincodes we refused |
+| `draftDayOffset`, `draftSlot` | Half-collected re-attempt slot |
+| `outcome` | Final result: reattempt, address_update, prepaid, rto, opt_out, close_politely, no_reply |
+| `humanTakeover`, `reminderSent` | Desk control and the one-reminder rule |
+| `messages[]` | `{role: customer/agent/ops, text, at}` |
+| `events[]` | Timeline `{at, type, detail}`: ndr_received, customer_message (masked), agent_reply, llm, pincode_check, tms_write, handed_to_ops, … |
+| `llmCalls`, `llmTokens` | For the cost-per-rescue metric |
+
+`ConversationStore` also keeps: hashed phone numbers that opted out (so a new NDR for them gets no message), and the idempotency keys of writes the TMS accepted.
+
 ## Conversation states
 
 ```
