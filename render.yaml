@@ -1,0 +1,22 @@
+# Render blueprint: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: ndr-rescue
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: EVAL_HOOKS_ENABLED
+        value: "true"
+      - key: TMS_BASE_URL
+        value: https://d2fx6o52qv8n2b.cloudfront.net
+      - key: TMS_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: POLL_ENABLED
+        value: "true"
+      - key: POLL_SECONDS
+        value: "300"
+      - key: POLL_MAX_NEW
+        value: "10"
