@@ -2,7 +2,7 @@
 
 An AI agent for Dellivery that saves failed cash-on-delivery shipments. When a delivery fails (an NDR), it chats with the customer in English, Hinglish, Hindi or Tamil and fixes the problem: a new slot, a corrected address, or online payment. It writes the result back to the TMS exactly once, even when the TMS fails, and gives the NDR desk a live console to watch and take over.
 
-- **Live:** `https://<your-app>.onrender.com` (console at `/console`)
+- **Live:** https://ndr-rescue-mlve.onrender.com (console at /console)
 - **Design:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Discovery note:** [docs/discovery.md](docs/discovery.md)
 - **Eval on the 300 sample chats:** [docs/eval-results.md](docs/eval-results.md). 300/300 correct with 20% TMS failures and 20% lost responses, 0 double writes.
@@ -54,7 +54,7 @@ java -jar target/ndr-rescue.jar
 | `TMS_BASE_URL` | sandbox URL | TMS address |
 | `TMS_API_KEY` | none | Our own key, for polling, the webhook and console demo NDRs |
 | `GEMINI_API_KEY` | none | Turns on the LLM fallback for messages the rules can't place |
-| `LLM_MODEL` | gemini-2.5-flash | Gemini model name |
+| `LLM_MODEL` | gemini-2.5-flash | Gemini model name (the live app uses `gemini-3.5-flash-lite`, which is on the free tier) |
 | `REMINDER_AFTER_SECONDS` | 1800 | Silence before the one reminder |
 | `HANDOFF_AFTER_SECONDS` | 3600 | Silence after the reminder before the desk takes it |
 | `POLL_ENABLED` / `POLL_SECONDS` / `POLL_MAX_NEW` | true / 120 / 25 | NDR feed polling |
@@ -88,10 +88,10 @@ java -cp target/ndr-rescue.jar com.pranesh.ndrrescue.eval.EvalRunner \
 2. On Render: New > Blueprint > pick the repo (it reads `render.yaml`), or New > Web Service > Docker.
 3. Set `TMS_API_KEY` (and `GEMINI_API_KEY` if you have one). `EVAL_HOOKS_ENABLED=true` is already in the blueprint.
 4. Check `https://<app>.onrender.com/health`.
-5. The free plan sleeps after 15 minutes idle. A free uptime monitor hitting `/health` every 10 minutes keeps it awake until 31 Jan.
+5. The free plan sleeps after 15 minutes idle. A free uptime monitor hitting `/health` every 5 minutes keeps it awake until 31 Jan.
 
 ## Use of AI tools
 
 - **Claude (Anthropic)** helped write the code, tests and docs from my requirements and the pilot pack, and helped plan the design (rules first, LLM fallback, idempotency keys).
-- **What I did:** _edit this to match what you actually did: e.g. ran it against the real sandbox, deployed it, tested chats in all 4 languages, fixed X._
+- **What I did:** made the scoping and stack decisions (Java for the integration code, voice calls left out), reviewed the code, deployed it on Render with Docker, and tested it end to end against the real TMS sandbox: re-attempt (including the Sunday rule), address update with the pincode check, and the Gemini fallback. I fixed the issues that only showed up in deployment: a HEAD request that crashed the response, and a typo in the health-check path that kept the deploy from going live.
 - **In the product:** an LLM (Gemini) is used only as a fallback to label messages the rules can't understand. It sees masked text and never writes customer messages.
