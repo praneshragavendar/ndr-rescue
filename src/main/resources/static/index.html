@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NDR Rescue</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 720px; margin: 48px auto; padding: 0 20px; color: #1f2933; line-height: 1.55; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: #52606d; margin-top: 0; }
+  a.button { display: inline-block; background: #0b6e4f; color: #fff; padding: 10px 18px; border-radius: 8px; text-decoration: none; margin: 8px 8px 8px 0; }
+  code { background: #f1f3f5; padding: 2px 6px; border-radius: 4px; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+  <h1>NDR Rescue</h1>
+  <p class="sub">Saves failed cash-on-delivery shipments for Dellivery by chatting with customers in English, Hinglish, Hindi and Tamil.</p>
+  <a class="button" href="/console">Open the ops console</a>
+  <h3>What it does</h3>
+  <ul>
+    <li>Picks up each failed delivery (NDR) from the TMS, by polling and by webhook.</li>
+    <li>Messages the customer in their language and fixes the problem: a new slot, a corrected address (pincode checked), or online payment.</li>
+    <li>Writes the result back to the TMS once, even when the TMS fails or loses responses.</li>
+    <li>Lets the NDR desk watch every chat, take over, and see rescue metrics.</li>
+  </ul>
+  <h3>For testers</h3>
+  <p>Test hooks: <code>POST /api/eval/conversations</code> and <code>POST /api/eval/conversations/{id}/messages</code>. Health: <a href="/health">/health</a>.</p>
+</body>
+</html>
