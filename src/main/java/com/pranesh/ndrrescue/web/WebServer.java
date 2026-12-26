@@ -440,6 +440,11 @@ public class WebServer {
     private static void send(HttpExchange ex, int status, String type, byte[] bytes) throws IOException {
         ex.getResponseHeaders().set("Content-Type", type);
         ex.getResponseHeaders().set("Cache-Control", "no-store");
+        if ("HEAD".equals(ex.getRequestMethod())) {
+            // HEAD asks for headers only: send no body.
+            ex.sendResponseHeaders(status, -1);
+            return;
+        }
         ex.sendResponseHeaders(status, bytes.length);
         OutputStream out = ex.getResponseBody();
         out.write(bytes);
